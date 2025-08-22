@@ -22,29 +22,26 @@ merged <- SetIdent(merged, value = "seurat_clusters")
 
 #Identify Clusters
 merged <- RenameIdents(merged, `28` = "Microglia", `17` = "CRN", `8` = "IN-LGE", `18` = "IPC-EN", `13` = "IPC-EN", `15` = "Prog-Hem", `25` = "Prog-Glia", `23` = "Prog-IN", `20` = "Prog-EN", `22` = "RBC", `36` = "RBC", `12` = "Vascular_Fibro", `32` = "NC", `11` = "IPC-EN", `7` = "Prog-EN", `11` = "IPC-EN", `14` = "Prog-EN", `0` = "Prog-EN", `19` = "Prog-EN", `6` = "Prog-EN", `4` = "Prog-EN", `5` = "Prog-EN", `31` = "Prog-EN", `16` = "Prog-EN", `24` = "Prog-EN", `3` = "EN-NB-CP", `2` = "EN-CP", `1` = "EN-CP", `33` = "EN-CP", `21` = "EN-PP", `10` = "EN-PP", `35` = "Unknown", `29` = "EN-HPT", `9` = "EN-PP", `30` = "EN-PP", `27` = "IPC-EN", `34` = "IPC-EN", `26` = "EN-PP")
-##Modules
+##Modules To Refine Clusters
 Glutamatergic_neuron_markers <- c("NEUROD2", "NEUROD6", "SLC17A7", "SLC17A6", "TBR1", "EOMES", "RBFOX3")
 GABAergic_neuron_markers <- c("GAD2", "GAD1", "SLC32A1", "DLX6-AS1", "DLX1", "DLX2", "DLX5", "DLX6", "ARX", "NRXN3")
 CRN_markers <- c("RELN", "EBF3", "LHX5", "LHX1", "TP73", "SLC17A6", "TBR1", "MAB21L1", "CALB2", "CXCR4", "PCSK1N")
 ET_markers <- c("FEZF2", "CRYM", "LMO7", "BCL11B")  
-L6CT_markers <- c("FOXP2", "TLE4", "ZFPM2")          
-L6b_markers <- c("NXPH4" , "CTGF", "NR4A2", "ST18", "FBXW7")
 IT_markers <- c("SATB2", "CUX2", "POU3F1", "SMAD3", "RORB", "CUX1", "POU3F2", "POU3F3", "NECAB1")
 IPC_EN_markers <- c("EOMES", "NEUROD4", "NEUROG2", "PPP1R17", "NEUROD1", "NHLH1")
-CGE_markers <- c("ADARB2", "CALB2", "VIP", "CCK", "HTR3A", "NR2F1", "NR2F2")
 LGE_markers <- c("MEIS2", "ISL1", "EBF1", "SP8", "SIX3", "PBX3", "TSHZ1", "ZNF503")
 MGE_markers <- c("LHX6", "LHX8", "NKX2-1", "SST", "PVALB")
 
+merged2 <- AddModuleScore(merged2,
+                          features = list(IPC_EN_markers),
+                          name="IP_Markers")
+merged$IP_score <- merged2$IP_Markers1
 
 merged2 <- JoinLayers(merged)
 merged2 <- AddModuleScore(merged2,
                           features = list(Glutamatergic_neuron_markers),
                           name="Glutamatergic_neuron")
 merged$Glutamatergic_neuron_score <- merged2$Glutamatergic_neuron1
-merged2 <- AddModuleScore(merged2,
-                          features = list(GABAergic_neuron_markers),
-                          name="GABAergic_neuron")
-merged$GABAergic_neuron_score <- merged2$GABAergic_neuron1
 merged2 <- AddModuleScore(merged2,
                           features = list(GABAergic_neuron_markers),
                           name="GABAergic_neuron")
@@ -56,16 +53,6 @@ merged2 <- AddModuleScore(merged2,
 merged$ET_neuron_score <- merged2$ET1
 
 merged2 <- AddModuleScore(merged2,
-                          features = list(L6CT_markers),
-                          name="L6CT")
-merged$L6CT_neuron_score <- merged2$L6CT1
-
-merged2 <- AddModuleScore(merged2,
-                          features = list(L6b_markers),
-                          name="L6b")
-merged$L6b_neuron_score <- merged2$L6b1
-
-merged2 <- AddModuleScore(merged2,
                           features = list(IT_markers),
                           name="IT")
 merged$IT_neuron_score <- merged2$IT1
@@ -74,11 +61,6 @@ merged2 <- AddModuleScore(merged2,
                           features = list(IPC_EN_markers),
                           name="IPC")
 merged$IPC_EN_score <- merged2$IPC1
-
-merged2 <- AddModuleScore(merged2,
-                          features = list(CGE_markers),
-                          name="CGE")
-merged$CGE_score <- merged2$CGE1
 
 merged2 <- AddModuleScore(merged2,
                           features = list(LGE_markers),
@@ -182,3 +164,53 @@ ggplot(data2, aes(fill=Consensus_type, y=freq, x=Consensus_type)) +
   theme_ipsum() +
   theme(legend.position="none") +
   xlab("") +RotatedAxis()+theme(axis.text.x=element_text(size=15),axis.text.y=element_text(size=15)) 
+
+
+#DotPlots Showing Consistency Between Fetal and IPSC-Derived Data
+CP_Markers <- c("NEUROD2", "NEUROD6", "PPP1R1B", "SLC17A7", "SLC24A2", "SLA", "BCL11B", "SATB2")
+PP_Markers <- c("EBF1", "TBR1", "EBF2", "SLC17A6", "EBF3", "SAMD5", "SAMD3", "NEFM", "NEFL", "MAB21L1", "UNCX", "LHX5", "LHX1")
+CRN_Markers <- c("RELN", "TP73", "PGF", "CDKN1A", "CCNO", "AC073114.1")
+Prog_Markers <- c("HES1", "GLI3", "PAX6", "VIM", "SOX2-OT", "HES5")
+LGE_markers <- c("MEIS2", "ISL1", "EBF1", "SP8", "SIX3", "PBX3", "TSHZ1", "ZNF503", "GAD2", "GAD1", "SLC32A1", "DLX6-AS1", "DLX1", "DLX2", "DLX5", "DLX6", "ARX", "NRXN3")
+Hem_markers <- c("WNT3A", "LMX1A", "RSPO2", "RSPO1", "FYB2", "OTX2-AS1", "GJA1")
+
+merged2 <- AddModuleScore(merged2,
+                          features = list(CP_Markers),
+                          name="CP_Markers")
+merged2$CP_score <- merged2$CP_Markers1
+merged2$CP_Markers1 <- NULL
+merged2 <- AddModuleScore(merged2,
+                          features = list(PP_Markers),
+                          name="PP_Markers")
+merged2$PP_score <- merged2$PP_Markers1
+merged2$PP_Markers1 <- NULL
+merged2 <- AddModuleScore(merged2,
+                          features = list(CRN_Markers),
+                          name="CRN_Markers")
+merged2$CRN_score <- merged2$CRN_Markers1
+merged2$CRN_Markers1 <- NULL
+merged2 <- AddModuleScore(merged2,
+                          features = list(IPC_EN_markers),
+                          name="IP_Markers")
+merged2$IP_score <- merged2$IP_Markers1
+merged2$IP_Markers1 <- NULL
+merged2 <- AddModuleScore(merged2,
+                          features = list(Prog_Markers),
+                          name="Prog_Markers")
+merged2$Prog_score <- merged2$Prog_Markers1
+merged2$Prog_Markers1 <- NULL
+
+merged2 <- AddModuleScore(merged2,
+                          features = list(LGE_markers),
+                          name="LGE_markers")
+merged2$LGE_GABA_score <- merged2$LGE_markers1
+merged2$LGE_markers1 <- NULL
+merged2 <- AddModuleScore(merged2,
+                          features = list(Hem_markers),
+                          name="Hem_markers")
+merged2$Hem_score <- merged2$Hem_markers1
+merged2$Hem_markers1 <- NULL
+
+merged2 <- SetIdent(merged2, value = "Sampletype")
+merged2$Sampletype2 <- paste(merged2$Consensus_type, "_", merged2$Sampletype)
+DotPlot(merged2, features = c("Hem_score","Prog_score","IP_score", "CRN_score", "LGE_GABA_score", "PP_score","CP_score"), group.by = "Sampletype2", dot.scale = 4, cols = c("black","green"))+RotatedAxis()+coord_flip()+theme(axis.text.x=element_text(size=7),axis.text.y=element_text(size=7)) 
